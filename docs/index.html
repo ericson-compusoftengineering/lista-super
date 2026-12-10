@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2e7d32">
+  <title>Lista Super</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- Screen 1: Home / History -->
+  <main id="home" class="view" hidden>
+    <header class="bar">
+      <h1>Lista Super</h1>
+    </header>
+    <div class="content">
+      <button id="new-list" class="primary big">+ New list</button>
+
+      <h2 class="section-title">Previous lists</h2>
+      <ul id="history" class="card-list"></ul>
+      <p id="history-empty" class="empty" hidden>No lists yet. Tap “+ New list” to start.</p>
+
+      <footer class="footer">
+        <button id="export" class="link">Export backup</button>
+        <span aria-hidden="true">·</span>
+        <button id="import" class="link">Import backup</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <p class="version">Lista Super <span id="version"></span></p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Screen 2: Active shopping list -->
+  <main id="list" class="view" hidden>
+    <header class="bar">
+      <button id="back" class="icon-btn" aria-label="Back to lists">←</button>
+      <input id="list-name" class="name-input" aria-label="List name" autocomplete="off" enterkeyhint="done">
+    </header>
+    <div class="content">
+
+      <!-- 1. Add items -->
+      <section>
+        <button id="add-toggle" class="secondary big">+ Add items</button>
+        <div id="add-panel" hidden>
+          <textarea id="add-text" rows="6" placeholder="One item per line, e.g.&#10;Milk&#10;Bread&#10;Eggs"></textarea>
+          <div class="row">
+            <button id="add-cancel" class="secondary">Cancel</button>
+            <button id="add-submit" class="primary">Add</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. To Buy -->
+      <section>
+        <h2 class="section-title">To Buy <span id="count-tobuy" class="count"></span></h2>
+        <ul id="tobuy" class="card-list"></ul>
+        <p id="tobuy-empty" class="empty" hidden>Nothing left to buy.</p>
+      </section>
+
+      <!-- 3. In the Trolley -->
+      <section>
+        <h2 class="section-title">In the Trolley <span id="count-trolley" class="count"></span></h2>
+        <ul id="trolley" class="card-list"></ul>
+      </section>
+
+      <!-- 4. Deleted (collapsed) -->
+      <details id="deleted-box" class="deleted-box">
+        <summary class="section-title">Deleted <span id="count-deleted" class="count"></span></summary>
+        <ul id="deleted" class="card-list"></ul>
+      </details>
+
+      <div class="actions">
+        <button id="copy-list" class="secondary big">Create a new list based on this</button>
+        <button id="delete-list" class="link danger">Delete this list</button>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+# Lista Super
+
+A minimalist shopping-list app for Android: paste a plain-text list, tick items
+into the trolley, and keep a history of past trips. It is a Progressive Web App
+(PWA): plain HTML, CSS and JavaScript, published with GitHub Pages and installed
+on the phone through Chrome. Lists are stored only on the phone.
+
+**App version:** 1.0.0
+
+## Use it
+
+1. On the phone, open `https://<username>.github.io/lista-super/` in Chrome.
+2. Tap ⋮ → **Install app**.
+
+## Test on the PC
+
+```text
+uv run python -m http.server 8000 --directory docs
+```
+
+Open http://localhost:8000 in Chrome. Press F12, then the phone icon
+(Toggle device toolbar), to see it at phone size. Stop the server with Ctrl+C.
+
+## Publish an update
+
+1. Change the files in `docs/`.
+2. Raise `APP_VERSION` in `docs/app.js` and the version above. If files are
+   added or removed, update the list and the `CACHE` name in `docs/sw.js`.
+3. Commit and push. GitHub Pages updates in about a minute; the phone shows the
+   new version the second time the app is opened with internet.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `docs/index.html` | Both screens |
+| `docs/style.css` | Look; light and dark follow the phone |
+| `docs/app.js` | Logic and saving (`localStorage`) |
+| `docs/manifest.webmanifest` | App name, icon, full screen |
+| `docs/sw.js` | Offline support |
+| `docs/icons/` | Icons, made by `tools/make_icons.py` |
+| `tools/make_icons.py` | `uv run python tools/make_icons.py` |
+| `PLAN.md`, `CLAUDE.md` | Design decisions and working notes |
+
+## Record
+
+- Template: none. Library sections: none (not an engineering calculation).
+- Tools used for version 1.0.0: Python 3.12.9 with Pillow 13.0.0 (via uv 0.13.7)
+  for the icons; Git 2.56.0.

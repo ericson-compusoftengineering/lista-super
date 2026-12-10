@@ -1,0 +1,23 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.ruff_cache/
+.pytest_cache/
+*.log
+
+# Windows clutter
+Thumbs.db
+desktop.ini
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Backups exported from the phone (personal shopping data)
+lista-super-backup-*.json
+
+# Keys and secrets (never commit)
+*.keystore
+*.jks
+.env
