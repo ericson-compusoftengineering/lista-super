@@ -1,7 +1,8 @@
 # Lista Super: plan
 
-The agreed design and decisions. Status: planning, no code yet.
-Last updated 2026-12-08.
+The agreed design and decisions. Status: v1.1.0 live (named lists,
+section 3a) tested on the PC and published 2026-12-11.
+Last updated 2026-12-11.
 
 ## 1. Goal
 
@@ -29,8 +30,8 @@ accounts, no cloud sync, no special permissions. Data stays on the phone.
 - **"+ New list"** button.
 - **Previous lists**, newest first. Each row shows the name and a summary,
   e.g. "14 items · 3 to buy".
-- **Export backup** and **Import backup** links at the bottom, and the app
-  version.
+- **Export backup** and **Import backup** links at the bottom, then
+  **Add/Delete Named List** (section 3a), and the app version.
 
 ### List
 
@@ -38,7 +39,8 @@ accounts, no cloud sync, no special permissions. Data stays on the phone.
 - **"+ Add items"** opens a text box. Type or paste one item per line, then
   **Add**: each line becomes an item in To Buy, and the box closes and clears.
   Blank lines are skipped; leading bullets and numbering ("- ", "• ", "* ",
-  "1.", "1)") are removed.
+  "1.", "1)") are removed. A **Load list** button at the top right of the
+  text box picks items from named lists (section 3a).
 - **To Buy:** checkbox on the left moves the item to In the Trolley; ✕ on the
   far right moves it to Deleted.
 - **In the Trolley:** unticking moves the item back to To Buy. No ✕ here
@@ -52,6 +54,51 @@ accounts, no cloud sync, no special permissions. Data stays on the phone.
 - All lists stay editable. Items keep the order they were entered in every
   section. No undo bar: the Deleted section does that job.
 - Labels in English.
+
+## 3a. Named lists (v1.1.0, agreed 2026-12-11)
+
+Ready-made lists of things bought often (e.g. Full, Baking, Cleaning, Toilet),
+used to fill a shopping list quickly.
+
+### Load list screen (opened from the list screen)
+
+- The **Load list** button sits at the top right of the "Add items" text box,
+  so it works for a new list (the box is open) and for an existing one
+  (**+ Add items** first).
+- It opens a full screen with the named lists as rows, sorted alphabetically.
+- Tapping a name opens it in place (the rows below move down) and shows its
+  items like To Buy rows, **all ticked**. Untick what is not wanted.
+- Opening another named list keeps the first open, with its ticks. Tapping an
+  open name again closes it; its ticks are kept and still count. The row shows
+  e.g. "5 of 8".
+- Items already in To Buy or In the Trolley are marked "on list" and are not
+  added again.
+- **Add (n)** at the bottom (always visible) adds the ticked items to To Buy
+  and returns to the list. n counts only items that will really be added.
+  **Cancel**, ← or the phone's Back button returns without adding.
+- Duplicates: an item ticked in more than one named list is added once.
+  Comparison ignores capital letters and extra spaces. Items only in Deleted
+  are added again as new To Buy items (the Deleted record stays).
+- Order: named lists in the order they were opened, items in the order of
+  their `.txt` file.
+- Selections start fresh each time the screen is opened. Text already typed in
+  the "Add items" box is kept.
+
+### Add/Delete Named List screen (opened from Home)
+
+- Lists the named lists (alphabetical) with their item count and a ✕ to delete
+  (asks to confirm).
+- **+ Add from .txt file** opens the phone's file picker (Files, Google Drive,
+  iCloud); several files can be picked at once.
+- A `.txt` file has one item per line (UTF-8, Notepad's default). The **file
+  name is the list name**: `Baking.txt` → "Baking". Same cleaning as the text
+  box (blank lines, bullets, numbering). Items are stored and shown **in lower
+  case**; duplicates within a file are dropped.
+- A file whose name matches an existing named list (ignoring capitals)
+  **replaces** it, so a list is updated by editing its `.txt` and loading it
+  again.
+- Each phone keeps its own named lists (no sync, nothing built into the app).
+  They are included in Export/Import backup.
 
 ## 4. List names
 
@@ -74,7 +121,13 @@ accounts, no cloud sync, no special permissions. Data stays on the phone.
   ```text
   lists: [ { id, name, created, items: [ { id, text, state } ] } ]
   state: "toBuy" | "trolley" | "deleted"
+  named: [ { id, name, items: [ "text", ... ] } ]     (v1.1.0; items in lower case)
   ```
+
+- Backups (v1.1.0) also carry `named`. Importing adds lists and named lists
+  that are not on the phone yet; a named list with the same name as one on
+  the phone is skipped (the phone's copy is kept). Older backups without
+  `named` still import.
 
 - The lists are lost if the app is uninstalled or Chrome's data for the site is
   cleared. Protection: **Export backup** creates
@@ -88,7 +141,7 @@ accounts, no cloud sync, no special permissions. Data stays on the phone.
 
 | File | Purpose |
 |---|---|
-| `docs/index.html` | Both screens in one page |
+| `docs/index.html` | All screens in one page (Home, List, Load list, Named lists) |
 | `docs/style.css` | Clean look, large tap targets |
 | `docs/app.js` | All logic and saving |
 | `docs/manifest.webmanifest` | App name "Lista Super", icon, full screen; makes Chrome offer "Install app" |
@@ -156,3 +209,8 @@ time the app is opened with internet.
       Home Screen icon, if the current one looks wrong.
 - [ ] Check on the phone whether Export opens the Share menu or saves to
       Downloads (Chrome may not share `.json` files).
+- [x] Named lists (section 3a) agreed with the owner, 2026-12-11; v1.1.0
+      written.
+- [x] Owner tested v1.1.0 on the PC (2026-12-11): works. Published.
+- [ ] Check v1.1.0 on both phones (file picker for
+      `.txt` on Android and iPhone).

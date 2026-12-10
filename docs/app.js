@@ -2,7 +2,7 @@
 // Data is kept in the phone's browser storage (localStorage) and saved on every change.
 'use strict';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const STORAGE_KEY = 'listaSuper.v1';
 const STATES = ['toBuy', 'trolley', 'deleted'];
 
@@ -11,18 +11,25 @@ const STATES = ['toBuy', 'trolley', 'deleted'];
 let data = loadData();
 let current = null;          // the list shown on screen 2
 let cameFromHome = false;    // true when screen 2 was opened from screen 1 (so Back can go back)
+let lastView = null;         // 'home' | 'list' | 'load' | 'named': the screen shown last
+let load = null;             // ticks on the Load list screen (screen 3)
+let loadPushed = false;      // true when screen 3 was opened with the button (so Back can go back)
+let namedPushed = false;     // the same for screen 4
 
 function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const saved = JSON.parse(raw);
-      if (saved && Array.isArray(saved.lists)) return saved;
+      if (saved && Array.isArray(saved.lists)) {
+        if (!Array.isArray(saved.named)) saved.named = []; // data saved by v1.0.0
+        return saved;
+      }
     }
   } catch (err) {
     console.error('Could not read saved lists', err);
   }
-  return { version: 1, lists: [] };
+  return { version: 1, lists: [], named: [] };
 }
 
 function save() {
@@ -70,6 +77,21 @@ function parseLines(text) {
     .filter(Boolean);
 }
 
+// Key used to compare items: lower case, single spaces ("Milk " = "milk").
+// Named-list items are stored in this form, so they show in lower case.
+function itemKey(text) {
+  return text.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+// Items of a named list: lower case, each only once, in their original order.
+function namedItems(texts) {
+  return [...new Set(texts.map(itemKey).filter(Boolean))];
+}
+
+function sortedNamed() {
+  return [...data.named].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+}
+
 // ---------- Small DOM helpers ----------
 
 const $ = (id) => document.getElementById(id);
@@ -82,17 +104,24 @@ function el(tag, className, text) {
 }
 
 // ---------- Navigation ----------
-// The address ends in "#/list/<id>" while a list is open, so the phone's Back button works.
+// The address says which screen is shown, so the phone's Back button works:
+//   "#/list/<id>"       a list (screen 2)
+//   "#/list/<id>/load"  Load list for that list (screen 3)
+//   "#/named"           Add/Delete Named List (screen 4)
+//   anything else       Home (screen 1)
 
 function route() {
-  const match = location.hash.match(/^#\/list\/(.+)$/);
+  if (location.hash === '#/named') return showNamed();
+  const match = location.hash.match(/^#\/list\/([^/]+)(\/load)?$/);
   const list = match && findList(decodeURIComponent(match[1]));
-  if (list) {
-    showList(list);
-  } else {
-    cameFromHome = false;
-    showHome();
-  }
+  if (list && match[2]) return showLoad(list);
+  if (list) return showList(list);
+  cameFromHome = false;
+  showHome();
+}
+
+function showView(id) {
+  for (const view of document.querySelectorAll('.view')) view.hidden = view.id !== id;
 }
 
 function openList(id) {
@@ -109,8 +138,9 @@ function goHome() {
 
 function showHome() {
   current = null;
-  $('home').hidden = false;
-  $('list').hidden = true;
+  lastView = 'home';
+  namedPushed = false;
+  showView('home');
   document.title = 'Lista Super';
 
   const lists = [...data.lists].sort((a, b) => b.created.localeCompare(a.created)); // newest first
@@ -141,15 +171,24 @@ function historyRow(list) {
 // ---------- Screen 2: Active list ----------
 
 function showList(list) {
+  // Coming back from Load list: keep the Deleted box and any text typed in the Add box.
+  const returning = lastView === 'load' && current === list;
   current = list;
-  $('home').hidden = true;
-  $('list').hidden = false;
+  lastView = 'list';
+  load = null;
+  loadPushed = false;
+  showView('list');
   $('list-name').value = list.name;
   document.title = list.name + ' · Lista Super';
-  $('deleted-box').open = false;
   renderItems();
-  if (list.items.length === 0) openAddPanel();
-  else closeAddPanel();
+  if (!returning) {
+    $('deleted-box').open = false;
+    closeAddPanel();
+  }
+  if (!$('add-text').value.trim()) {
+    if (list.items.length === 0) openAddPanel();
+    else closeAddPanel();
+  }
   window.scrollTo(0, 0);
 }
 
@@ -251,6 +290,218 @@ function deleteList() {
   goHome();
 }
 
+// ---------- Screen 3: Load list ----------
+// Named lists open in place; their items start ticked. Ticks are kept when a named list
+// is closed again, and "Add" brings every ticked item (each once) into To Buy.
+
+function openLoad() {
+  load = null;               // fresh ticks every time
+  loadPushed = true;
+  location.hash = '#/list/' + encodeURIComponent(current.id) + '/load';
+}
+
+function closeLoad() {
+  if (loadPushed) history.back();
+  else location.replace('#/list/' + encodeURIComponent(current.id));
+}
+
+function showLoad(list) {
+  current = list;
+  lastView = 'load';
+  if (!load || load.listId !== list.id) {
+    // opened: named lists opened at least once (in opening order); their ticked items count
+    // expanded: named lists open on screen now; unticked: named list id -> Set of item keys
+    load = { listId: list.id, opened: new Set(), expanded: new Set(), unticked: new Map() };
+  }
+  showView('load');
+  document.title = 'Load list · Lista Super';
+  renderLoad();
+  window.scrollTo(0, 0);
+}
+
+// Keys of items already in To Buy or In the Trolley: these are not added again.
+function onListKeys() {
+  return new Set(current.items.filter((i) => i.state !== 'deleted').map((i) => itemKey(i.text)));
+}
+
+function isTicked(named, key) {
+  const off = load.unticked.get(named.id);
+  return load.opened.has(named.id) && !(off && off.has(key));
+}
+
+// The items "Add" will bring in: ticked, not already on the list, each only once.
+function itemsToLoad() {
+  const skip = onListKeys();
+  const texts = [];
+  for (const id of load.opened) {
+    const named = data.named.find((n) => n.id === id);
+    if (!named) continue;
+    for (const key of named.items) {
+      if (isTicked(named, key) && !skip.has(key)) {
+        skip.add(key);
+        texts.push(key);
+      }
+    }
+  }
+  return texts;
+}
+
+function renderLoad() {
+  const named = sortedNamed();
+  const onList = onListKeys();
+  $('load-lists').replaceChildren(...named.map((n) => namedBlock(n, onList)));
+  $('load-empty').hidden = named.length > 0;
+
+  const count = itemsToLoad().length;
+  $('load-add').textContent = count ? `Add (${count})` : 'Add';
+  $('load-add').disabled = count === 0;
+}
+
+function namedBlock(named, onList) {
+  const open = load.expanded.has(named.id);
+  const total = named.items.length;
+  const summary = load.opened.has(named.id)
+    ? `${named.items.filter((key) => isTicked(named, key)).length} of ${total}`
+    : `${total} item${total === 1 ? '' : 's'}`;
+
+  const head = el('button', 'named-head' + (open ? ' open' : ''));
+  head.setAttribute('aria-expanded', String(open));
+  head.append(el('span', 'named-name', named.name), el('span', 'count', summary));
+  head.addEventListener('click', () => toggleNamed(named));
+
+  const li = el('li', 'named-block');
+  li.append(head);
+  if (open) {
+    const ul = el('ul');
+    ul.append(...named.items.map((key) => loadRow(named, key, onList.has(key))));
+    li.append(ul);
+  }
+  return li;
+}
+
+function toggleNamed(named) {
+  if (load.expanded.has(named.id)) {
+    load.expanded.delete(named.id);
+  } else {
+    load.expanded.add(named.id);
+    load.opened.add(named.id);
+  }
+  renderLoad();
+}
+
+function loadRow(named, key, alreadyOnList) {
+  const checkbox = el('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = isTicked(named, key);
+  checkbox.addEventListener('change', () => {
+    if (!load.unticked.has(named.id)) load.unticked.set(named.id, new Set());
+    const off = load.unticked.get(named.id);
+    if (checkbox.checked) off.delete(key);
+    else off.add(key);
+    renderLoad();
+  });
+
+  const label = el('label', 'item-label');
+  label.append(checkbox, el('span', 'item-text', key));
+  if (alreadyOnList) label.append(el('span', 'tag', 'on list'));
+  const li = el('li', 'item');
+  li.append(label);
+  return li;
+}
+
+function addLoaded() {
+  const texts = itemsToLoad();
+  for (const text of texts) current.items.push({ id: newId(), text, state: 'toBuy' });
+  if (texts.length) save();
+  closeLoad();
+}
+
+// ---------- Screen 4: Add/Delete Named List ----------
+
+function openNamed() {
+  namedPushed = true;
+  location.hash = '#/named';
+}
+
+function closeNamed() {
+  if (namedPushed) history.back();
+  else location.replace('#/');
+}
+
+function showNamed() {
+  current = null;
+  lastView = 'named';
+  showView('named');
+  document.title = 'Named lists · Lista Super';
+  renderNamed();
+  window.scrollTo(0, 0);
+}
+
+function renderNamed() {
+  const named = sortedNamed();
+  $('named-lists').replaceChildren(...named.map(namedRow));
+  $('named-empty').hidden = named.length > 0;
+}
+
+function namedRow(named) {
+  const n = named.items.length;
+  const info = el('div', 'named-info');
+  info.append(el('span', 'history-name', named.name),
+              el('span', 'history-summary', `${n} item${n === 1 ? '' : 's'}`));
+
+  const remove = el('button', 'icon-btn remove', '✕');
+  remove.setAttribute('aria-label', 'Delete ' + named.name);
+  remove.addEventListener('click', () => {
+    if (!confirm(`Delete the named list “${named.name}”?`)) return;
+    data.named = data.named.filter((x) => x.id !== named.id);
+    save();
+    renderNamed();
+  });
+
+  const li = el('li', 'item');
+  li.append(info, remove);
+  return li;
+}
+
+// Each .txt file becomes a named list called after the file ("Baking.txt" -> "Baking").
+// A file with the name of an existing named list replaces it.
+async function importNamedFiles(files) {
+  const added = [], replaced = [], skipped = [];
+  for (const file of files) {
+    const name = file.name.replace(/\.txt$/i, '').trim();
+    let items = [];
+    try {
+      items = namedItems(parseLines(await file.text()));
+    } catch (err) {
+      console.error('Could not read ' + file.name, err);
+    }
+    if (!name || items.length === 0) {
+      skipped.push(file.name);
+      continue;
+    }
+    const existing = data.named.find((n) => itemKey(n.name) === itemKey(name));
+    if (existing) {
+      existing.name = name;
+      existing.items = items;
+      replaced.push(name);
+    } else {
+      data.named.push({ id: newId(), name, items });
+      added.push(name);
+    }
+  }
+  if (added.length || replaced.length) save();
+  renderNamed();
+
+  // Say what happened only when it is not the plain "added" case.
+  if (replaced.length || skipped.length) {
+    const lines = [];
+    if (added.length) lines.push('Added: ' + added.join(', '));
+    if (replaced.length) lines.push('Replaced: ' + replaced.join(', '));
+    if (skipped.length) lines.push('Skipped (empty or unreadable): ' + skipped.join(', '));
+    alert(lines.join('\n'));
+  }
+}
+
 // ---------- Backup ----------
 
 async function exportBackup() {
@@ -259,6 +510,7 @@ async function exportBackup() {
     version: APP_VERSION,
     exported: new Date().toISOString(),
     lists: data.lists,
+    named: data.named,
   };
   const fileName = `lista-super-backup-${dateText(new Date())}.json`;
   const file = new File([JSON.stringify(backup, null, 2)], fileName, { type: 'application/json' });
@@ -299,24 +551,47 @@ function cleanList(raw) {
   };
 }
 
-// Import adds the lists from a backup file. Lists already on the phone are kept.
+function cleanNamed(raw) {
+  if (!raw || typeof raw.name !== 'string' || !raw.name.trim() || !Array.isArray(raw.items)) return null;
+  const items = namedItems(raw.items.filter((t) => typeof t === 'string'));
+  return items.length ? { id: newId(), name: raw.name.trim(), items } : null;
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// Import adds the lists and named lists from a backup file. Those already on the phone are kept
+// (a named list counts as already here when one with the same name exists).
 async function importBackup(file) {
   try {
     const parsed = JSON.parse(await file.text());
     const lists = Array.isArray(parsed) ? parsed : parsed && parsed.lists;
     if (!Array.isArray(lists)) throw new Error('No lists found in this file.');
+    const named = (!Array.isArray(parsed) && Array.isArray(parsed.named)) ? parsed.named : [];
 
     const existing = new Set(data.lists.map((l) => l.id));
     const fresh = lists.filter((l) => l && typeof l === 'object').map(cleanList)
       .filter((l) => !existing.has(l.id));
 
-    if (fresh.length === 0) {
-      alert('Nothing new to import: every list in this backup is already here.');
+    const names = new Set(data.named.map((n) => itemKey(n.name)));
+    const freshNamed = [];
+    for (const raw of named) {
+      const n = cleanNamed(raw);
+      if (n && !names.has(itemKey(n.name))) {
+        names.add(itemKey(n.name));
+        freshNamed.push(n);
+      }
+    }
+
+    if (fresh.length === 0 && freshNamed.length === 0) {
+      alert('Nothing new to import: everything in this backup is already here.');
       return;
     }
-    const n = fresh.length;
-    if (!confirm(`Import ${n} list${n === 1 ? '' : 's'}?\nLists already on this phone are kept.`)) return;
+    const parts = [];
+    if (fresh.length) parts.push(plural(fresh.length, 'list'));
+    if (freshNamed.length) parts.push(plural(freshNamed.length, 'named list'));
+    if (!confirm(`Import ${parts.join(' and ')}?\nLists already on this phone are kept.`)) return;
     data.lists.push(...fresh);
+    data.named.push(...freshNamed);
     save();
     showHome();
   } catch (err) {
@@ -337,6 +612,20 @@ function start() {
     e.target.value = '';
     if (file) importBackup(file);
   });
+
+  $('named-open').addEventListener('click', openNamed);
+  $('named-back').addEventListener('click', closeNamed);
+  $('named-add').addEventListener('click', () => $('named-file').click());
+  $('named-file').addEventListener('change', (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (files.length) importNamedFiles(files);
+  });
+
+  $('load-open').addEventListener('click', openLoad);
+  $('load-back').addEventListener('click', closeLoad);
+  $('load-cancel').addEventListener('click', closeLoad);
+  $('load-add').addEventListener('click', addLoaded);
 
   $('back').addEventListener('click', () => { finishRename(); goHome(); });
   $('list-name').addEventListener('input', saveName);

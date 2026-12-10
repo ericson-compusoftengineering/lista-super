@@ -29,6 +29,7 @@
         <span aria-hidden="true">·</span>
         <button id="import" class="link">Import backup</button>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <p class="footer-line"><button id="named-open" class="link">Add/Delete Named List</button></p>
         <p class="version">Lista Super <span id="version"></span></p>
       </footer>
     </div>
@@ -46,6 +47,9 @@
       <section>
         <button id="add-toggle" class="secondary big">+ Add items</button>
         <div id="add-panel" hidden>
+          <div class="panel-top">
+            <button id="load-open" class="secondary small">Load list</button>
+          </div>
           <textarea id="add-text" rows="6" placeholder="One item per line, e.g.&#10;Milk&#10;Bread&#10;Eggs"></textarea>
           <div class="row">
             <button id="add-cancel" class="secondary">Cancel</button>
@@ -77,6 +81,42 @@
         <button id="copy-list" class="secondary big">Create a new list based on this</button>
         <button id="delete-list" class="link danger">Delete this list</button>
       </div>
+    </div>
+  </main>
+
+  <!-- Screen 3: Load list (pick items from named lists into the open list) -->
+  <main id="load" class="view" hidden>
+    <header class="bar">
+      <button id="load-back" class="icon-btn" aria-label="Back to the list">←</button>
+      <h1>Load list</h1>
+    </header>
+    <div class="content">
+      <p class="hint">Tap a named list to see its items. Untick what you don’t need, then tap Add.</p>
+      <ul id="load-lists" class="named-blocks"></ul>
+      <p id="load-empty" class="empty" hidden>No named lists yet. Add them on the home screen with “Add/Delete Named List”.</p>
+      <div class="row sticky-actions">
+        <button id="load-cancel" class="secondary">Cancel</button>
+        <button id="load-add" class="primary">Add</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Screen 4: Add/Delete Named List -->
+  <main id="named" class="view" hidden>
+    <header class="bar">
+      <button id="named-back" class="icon-btn" aria-label="Back to lists">←</button>
+      <h1>Named lists</h1>
+    </header>
+    <div class="content">
+      <p class="hint">A named list is a .txt file with one item per line. The file name becomes
+        the list name: <b>Baking.txt</b> → Baking. Loading a file with a name that already
+        exists replaces that list.</p>
+      <button id="named-add" class="primary big">+ Add from .txt file</button>
+      <input id="named-file" type="file" accept=".txt,text/plain" multiple hidden>
+
+      <h2 class="section-title">Your named lists</h2>
+      <ul id="named-lists" class="card-list"></ul>
+      <p id="named-empty" class="empty" hidden>No named lists yet.</p>
     </div>
   </main>
 

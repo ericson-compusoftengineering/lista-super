@@ -5,7 +5,7 @@ into the trolley, and keep a history of past trips. It is a Progressive Web App
 (PWA): plain HTML, CSS and JavaScript, published with GitHub Pages and installed
 on the phone through Chrome. Lists are stored only on the phone.
 
-**App version:** 1.0.0
+**App version:** 1.1.0
 
 ## Use it
 
@@ -33,7 +33,7 @@ Open http://localhost:8000 in Chrome. Press F12, then the phone icon
 
 | File | Purpose |
 |---|---|
-| `docs/index.html` | Both screens |
+| `docs/index.html` | All screens (Home, List, Load list, Named lists) |
 | `docs/style.css` | Look; light and dark follow the phone |
 | `docs/app.js` | Logic and saving (`localStorage`) |
 | `docs/manifest.webmanifest` | App name, icon, full screen |
@@ -47,3 +47,5 @@ Open http://localhost:8000 in Chrome. Press F12, then the phone icon
 - Template: none. Library sections: none (not an engineering calculation).
 - Tools used for version 1.0.0: Python 3.12.9 with Pillow 13.0.0 (via uv 0.13.7)
   for the icons; Git 2.56.0.
+- Version 1.1.0 (2026-12-11): named lists (Load list, Add/Delete Named List).
+  No new tools; plain HTML, CSS and JavaScript edited in VS Code.

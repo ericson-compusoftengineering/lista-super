@@ -11,12 +11,14 @@ plain HTML, CSS and JavaScript, hosted free on GitHub Pages and installed on the
 phone through Chrome ("Install app") or Safari ("Add to Home Screen"). Personal use only: no app store, no
 accounts, no cloud, no special permissions. Lists are saved on the phone.
 
-## Status (2026-12-10)
+## Status (2026-12-11)
 
 Version 1.0.0 is live on GitHub Pages (public repository `lista-super`,
 published from `main` / `/docs`). The owner commits and pushes with VS Code
 Source Control. Installed and working on the owner's Android phone and on an
 iPhone (Safari → Add to Home Screen), tested 2026-12-10.
+Version 1.1.0 (named lists, PLAN.md section 3a) tested on the PC by the owner
+and published 2026-12-11; to be checked on both phones.
 
 ## How we work
 

@@ -204,3 +204,62 @@ textarea:focus { outline: none; border-color: var(--accent); }
 }
 .footer { margin-top: 2.5rem; text-align: center; color: var(--muted); }
 .version { margin: 0.5rem 0 0; font-size: 0.8rem; }
+
+/* ---------- Named lists (v1.1.0) ---------- */
+.small { min-height: 40px; padding: 0.45rem 1rem; }
+.primary:disabled { opacity: 0.5; cursor: default; }
+.panel-top { display: flex; justify-content: flex-end; margin-top: 0.25rem; }
+.hint { margin: 0 0 1rem; font-size: 0.95rem; color: var(--muted); }
+.footer-line { margin: 0.25rem 0 0; }
+
+/* Load list: one card per named list; tap the head to open or close it */
+.named-blocks { display: flex; flex-direction: column; gap: 0.75rem; }
+.named-block { background: var(--card); border-radius: 12px; overflow: hidden; }
+.named-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0.6rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  background: none;
+  border: 0;
+}
+.named-head::before {
+  content: "▸";
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.named-head.open::before { transform: rotate(90deg); }
+.named-head.open { border-bottom: 1px solid var(--line); }
+.named-name { flex: 1; overflow-wrap: anywhere; }
+.named-head .count { font-size: 0.9rem; color: var(--muted); }
+.tag {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+/* Add / Cancel stay at the bottom of the screen while scrolling */
+.sticky-actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: 1rem;
+  padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+/* Add/Delete Named List rows */
+.named-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+}
