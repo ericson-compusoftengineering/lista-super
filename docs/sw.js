@@ -3,7 +3,7 @@
 // copy in the background when online, so the next start shows the latest version.
 // Change CACHE when files are added or removed.
 
-const CACHE = 'lista-super-v2';
+const CACHE = 'lista-super-v3';
 const FILES = [
   './',
   './index.html',

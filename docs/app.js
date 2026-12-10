@@ -2,7 +2,7 @@
 // Data is kept in the phone's browser storage (localStorage) and saved on every change.
 'use strict';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const STORAGE_KEY = 'listaSuper.v1';
 const STATES = ['toBuy', 'trolley', 'deleted'];
 
@@ -112,6 +112,10 @@ function el(tag, className, text) {
 
 function route() {
   if (location.hash === '#/named') return showNamed();
+  if (location.hash === '#/select') {
+    if (selected.size) return showHome(true);
+    history.replaceState(null, '', '#/'); // e.g. the page was reloaded in selection mode
+  }
   const match = location.hash.match(/^#\/list\/([^/]+)(\/load)?$/);
   const list = match && findList(decodeURIComponent(match[1]));
   if (list && match[2]) return showLoad(list);
@@ -136,17 +140,30 @@ function goHome() {
 
 // ---------- Screen 1: Home / History ----------
 
-function showHome() {
+// selectMode: true while choosing lists to delete (address "#/select").
+function showHome(selectMode = false) {
+  const wasHome = lastView === 'home';
   current = null;
   lastView = 'home';
   namedPushed = false;
+  selecting = selectMode;
+  if (!selecting) selected.clear();
   showView('home');
   document.title = 'Lista Super';
 
+  $('home-title').hidden = selecting;
+  $('select-bar').hidden = !selecting;
+  $('new-list').classList.toggle('invisible', selecting); // keeps its space, so rows don't jump
+  $('home-footer').hidden = selecting;
+  renderHistory();
+  if (!wasHome) window.scrollTo(0, 0);
+}
+
+function renderHistory() {
   const lists = [...data.lists].sort((a, b) => b.created.localeCompare(a.created)); // newest first
   $('history').replaceChildren(...lists.map(historyRow));
   $('history-empty').hidden = lists.length > 0;
-  window.scrollTo(0, 0);
+  $('select-count').textContent = `${selected.size} selected`;
 }
 
 function historyRow(list) {
@@ -158,14 +175,81 @@ function historyRow(list) {
       (toBuy > 0 ? `${toBuy} to buy` : 'all in the trolley');
   }
 
-  const button = el('button', 'history-item');
-  button.append(el('span', 'history-name', list.name || '(no name)'),
-                el('span', 'history-summary', summary));
-  button.addEventListener('click', () => openList(list.id));
+  const isSelected = selecting && selected.has(list.id);
+  const button = el('button', 'history-item' + (isSelected ? ' selected' : ''));
+  if (selecting) {
+    button.setAttribute('aria-pressed', String(isSelected));
+    button.append(el('span', 'select-dot', isSelected ? '✓' : ''));
+  }
+  const text = el('span', 'history-text');
+  text.append(el('span', 'history-name', list.name || '(no name)'),
+              el('span', 'history-summary', summary));
+  button.append(text);
+
+  button.addEventListener('click', () => {
+    if (selecting) toggleSelected(list.id);
+    else openList(list.id);
+  });
+  onLongPress(button, () => {
+    if (selecting) toggleSelected(list.id);
+    else enterSelect(list.id);
+  });
 
   const li = el('li');
   li.append(button);
   return li;
+}
+
+// ---------- Selection mode: delete several lists ----------
+// Press and hold a list to start. No vibration or sound (owner's choice).
+
+const LONG_PRESS_MS = 500;
+let selecting = false;
+let selected = new Set();       // ids of the selected lists
+let suppressClick = false;      // the click that ends a long press must not also count as a tap
+
+function onLongPress(node, action) {
+  let timer = null, startX = 0, startY = 0;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  node.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    suppressClick = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    timer = setTimeout(() => { timer = null; suppressClick = true; action(); }, LONG_PRESS_MS);
+  });
+  node.addEventListener('pointermove', (e) => {
+    if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) cancel(); // scrolling
+  });
+  node.addEventListener('pointerup', cancel);
+  node.addEventListener('pointercancel', cancel);
+  node.addEventListener('pointerleave', cancel);
+  node.addEventListener('contextmenu', (e) => e.preventDefault()); // no phone menu on hold
+}
+
+function enterSelect(id) {
+  selected = new Set([id]);
+  location.hash = '#/select';   // a history entry, so the phone's Back button leaves selection mode
+}
+
+function leaveSelect() {
+  history.back();
+}
+
+function toggleSelected(id) {
+  if (selected.has(id)) selected.delete(id);
+  else selected.add(id);
+  if (selected.size === 0) leaveSelect();
+  else renderHistory();
+}
+
+function deleteSelected() {
+  const n = selected.size;
+  if (!n) return;
+  if (!confirm(`Delete ${plural(n, 'list')}?\nThis cannot be undone.`)) return;
+  data.lists = data.lists.filter((l) => !selected.has(l.id));
+  save();
+  leaveSelect();
 }
 
 // ---------- Screen 2: Active list ----------
@@ -612,6 +696,16 @@ function start() {
     e.target.value = '';
     if (file) importBackup(file);
   });
+
+  $('select-cancel').addEventListener('click', leaveSelect);
+  $('delete-selected').addEventListener('click', deleteSelected);
+  // Swallow the click that follows a long press (the row under the finger may be a new one).
+  document.addEventListener('click', (e) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 
   $('named-open').addEventListener('click', openNamed);
   $('named-back').addEventListener('click', closeNamed);

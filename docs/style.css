@@ -263,3 +263,44 @@ textarea:focus { outline: none; border-color: var(--accent); }
   gap: 0.15rem;
   padding: 0.8rem 1rem;
 }
+
+/* ---------- Delete several lists (v1.2.0) ---------- */
+.invisible { visibility: hidden; }
+.select-bar { flex: 1; display: flex; align-items: center; gap: 0.25rem; }
+.select-count { flex: 1; font-size: 1.1rem; font-weight: 600; }
+.bar-btn {
+  min-height: 40px;
+  margin-right: 0.25rem;
+  padding: 0.45rem 1rem;
+  font-weight: 600;
+  color: var(--danger);
+  background: var(--accent-text);
+  border: 0;
+  border-radius: 999px;
+}
+
+/* History rows: no text selection or phone menu on press-and-hold */
+.history-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.8rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.history-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.select-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+.history-item.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.history-item.selected .select-dot { background: var(--accent); border-color: var(--accent); }

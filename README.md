@@ -5,7 +5,7 @@ into the trolley, and keep a history of past trips. It is a Progressive Web App
 (PWA): plain HTML, CSS and JavaScript, published with GitHub Pages and installed
 on the phone through Chrome. Lists are stored only on the phone.
 
-**App version:** 1.1.0
+**App version:** 1.2.0
 
 ## Use it
 
@@ -49,3 +49,5 @@ Open http://localhost:8000 in Chrome. Press F12, then the phone icon
   for the icons; Git 2.56.0.
 - Version 1.1.0 (2026-12-11): named lists (Load list, Add/Delete Named List).
   No new tools; plain HTML, CSS and JavaScript edited in VS Code.
+- Version 1.2.0 (2026-12-11): press and hold a list on Home to select several
+  and delete them. No new tools.

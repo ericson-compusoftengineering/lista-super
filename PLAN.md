@@ -1,7 +1,8 @@
 # Lista Super: plan
 
-The agreed design and decisions. Status: v1.1.0 live (named lists,
-section 3a) tested on the PC and published 2026-12-11.
+The agreed design and decisions. Status: v1.2.0 live. v1.1.0 (named lists,
+section 3a) and v1.2.0 (delete several lists, section 3 Home) tested on the
+PC and published 2026-12-11.
 Last updated 2026-12-11.
 
 ## 1. Goal
@@ -32,6 +33,17 @@ accounts, no cloud sync, no special permissions. Data stays on the phone.
   e.g. "14 items · 3 to buy".
 - **Export backup** and **Import backup** links at the bottom, then
   **Add/Delete Named List** (section 3a), and the app version.
+- **Delete several lists** (v1.2.0, agreed 2026-12-11): press and hold a list
+  (about half a second) to enter selection mode, with that list selected.
+  - A circle shows at the left of every row (● selected, ○ not); a tap now
+    selects or unselects instead of opening the list.
+  - The top bar shows ✕, "n selected" and a **Delete selected** button.
+    "+ New list" and the footer links are hidden meanwhile.
+  - **Delete selected** asks "Delete n lists? This cannot be undone." first.
+  - ✕ or the phone's Back button leaves selection mode; so does unselecting
+    the last list. No "Select all".
+  - No vibration (see below).
+- **No sounds or vibration** anywhere in the app (owner's choice, 2026-12-11).
 
 ### List
 
@@ -214,3 +226,6 @@ time the app is opened with internet.
 - [x] Owner tested v1.1.0 on the PC (2026-12-11): works. Published.
 - [ ] Check v1.1.0 on both phones (file picker for
       `.txt` on Android and iPhone).
+- [x] Delete several lists (press and hold) agreed 2026-12-11; v1.2.0 written.
+- [x] Owner tested v1.2.0 on the PC (2026-12-11): works. Published.
+- [ ] Check v1.2.0 on both phones (press and hold).

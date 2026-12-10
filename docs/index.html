@@ -15,7 +15,13 @@
   <!-- Screen 1: Home / History -->
   <main id="home" class="view" hidden>
     <header class="bar">
-      <h1>Lista Super</h1>
+      <h1 id="home-title">Lista Super</h1>
+      <!-- Selection mode (press and hold a list): replaces the title -->
+      <div id="select-bar" class="select-bar" hidden>
+        <button id="select-cancel" class="icon-btn" aria-label="Cancel selection">✕</button>
+        <span id="select-count" class="select-count"></span>
+        <button id="delete-selected" class="bar-btn">Delete selected</button>
+      </div>
     </header>
     <div class="content">
       <button id="new-list" class="primary big">+ New list</button>
@@ -24,7 +30,7 @@
       <ul id="history" class="card-list"></ul>
       <p id="history-empty" class="empty" hidden>No lists yet. Tap “+ New list” to start.</p>
 
-      <footer class="footer">
+      <footer id="home-footer" class="footer">
         <button id="export" class="link">Export backup</button>
         <span aria-hidden="true">·</span>
         <button id="import" class="link">Import backup</button>

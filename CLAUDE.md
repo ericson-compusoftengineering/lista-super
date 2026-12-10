@@ -19,6 +19,8 @@ Source Control. Installed and working on the owner's Android phone and on an
 iPhone (Safari → Add to Home Screen), tested 2026-12-10.
 Version 1.1.0 (named lists, PLAN.md section 3a) tested on the PC by the owner
 and published 2026-12-11; to be checked on both phones.
+Version 1.2.0 (delete several lists, PLAN.md section 3 Home) tested on the PC
+by the owner and published 2026-12-11; to be checked on both phones.
 
 ## How we work
 
