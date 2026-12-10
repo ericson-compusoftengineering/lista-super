@@ -147,8 +147,12 @@ time the app is opened with internet.
       and may be public. GitHub's push block for private emails is off.
 - [x] Owner said "go" (2026-12-10). Version 1.0.0 written; Git steps 1–3 done.
 - [x] Owner tested on the PC (2026-12-10): works.
-- [ ] Owner: first commit and publish with VS Code Source Control
-      ("Publish Branch" → public, name `lista-super`); this replaces steps 4–7.
-      Then switch on Pages (step 8).
+- [x] First commit and publish with VS Code Source Control ("Publish Branch"
+      → public, name `lista-super`), and Pages switched on (2026-12-10).
+      Site checked: all files served.
+- [x] Installed and working on Android (Chrome) and iPhone (Safari → Add to
+      Home Screen), 2026-12-10.
+- [ ] Optional v1.0.1: add a 180 px `apple-touch-icon` for a proper iPhone
+      Home Screen icon, if the current one looks wrong.
 - [ ] Check on the phone whether Export opens the Share menu or saves to
       Downloads (Chrome may not share `.json` files).

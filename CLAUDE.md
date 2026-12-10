@@ -6,16 +6,17 @@ the rules and the commands. The detailed design is in [PLAN.md](PLAN.md).
 
 ## What this is
 
-A personal shopping-list app for Android, built as a Progressive Web App (PWA):
+A personal shopping-list app for Android and iPhone, built as a Progressive Web App (PWA):
 plain HTML, CSS and JavaScript, hosted free on GitHub Pages and installed on the
-phone through Chrome ("Install app"). Personal use only: no app store, no
+phone through Chrome ("Install app") or Safari ("Add to Home Screen"). Personal use only: no app store, no
 accounts, no cloud, no special permissions. Lists are saved on the phone.
 
 ## Status (2026-12-10)
 
-Version 1.0.0 written in `docs\`; local Git repository created, nothing
-committed yet. Next: owner tests on the PC, first commit, then GitHub
-(see [PLAN.md](PLAN.md#7-git-and-github-sequence)).
+Version 1.0.0 is live on GitHub Pages (public repository `lista-super`,
+published from `main` / `/docs`). The owner commits and pushes with VS Code
+Source Control. Installed and working on the owner's Android phone and on an
+iPhone (Safari → Add to Home Screen), tested 2026-12-10.
 
 ## How we work
 
@@ -44,10 +45,10 @@ committed yet. Next: owner tests on the PC, first commit, then GitHub
 - Commits use the owner's normal Git name and email (the global Git settings).
   The owner decided on 2026-12-10 that the email may be public; no
   repository-only email is set.
-- Record versions: app version in README.md and in the app's footer; tools used
+- Record versions: app version in README.md and in the app's footer (`APP_VERSION` in `docs/app.js`); when files change, also bump `CACHE` in `docs/sw.js` so installed phones update; tools used
   are listed below.
 
-## Folder layout (planned)
+## Folder layout
 
 ```text
 listsuper\                  the Git repository (named lista-super on GitHub)
@@ -64,15 +65,17 @@ listsuper\                  the Git repository (named lista-super on GitHub)
    └─ icons\
 ```
 
-## Commands (planned)
+## Commands
 
 | Task | Command |
 |---|---|
 | Test on the PC | `uv run python -m http.server 8000 --directory docs`, then open http://localhost:8000 |
-| Commit | `git add .` → `git status` (check the list) → `git commit -m "..."` |
-| Publish | `git push`; GitHub Pages updates in about 1 minute at `https://<username>.github.io/lista-super/` |
+| Commit (owner, usual way) | VS Code Source Control: stage with **+**, write a message, **Commit**, then **Sync Changes** |
+| Commit (command line) | `git add .` → `git status` (check the list) → `git commit -m "..."` |
+| Check Pages build | `gh api repos/<username>/lista-super/pages/builds/latest` |
+| Publish | **Sync Changes** in VS Code, or `git push`; GitHub Pages updates in about 1 minute at `https://<username>.github.io/lista-super/` |
 
-## Tools on this PC (checked 2026-12-08)
+## Tools on this PC (checked 2026-12-08, gh added 2026-12-11)
 
 | Tool | Version | Note |
 |---|---|---|
@@ -80,5 +83,5 @@ listsuper\                  the Git repository (named lista-super on GitHub)
 | Git Credential Manager | (with Git) | GitHub login already saved: the owner's personal account |
 | uv | 0.13.7 | Python project, Python 3.12 or newer |
 | VS Code | | Editor; Claude Code runs inside it |
-| GitHub CLI (`gh`) | not installed | Not needed: repository and Pages are set up in the browser |
+| GitHub CLI (`gh`) | 2.106.1 | Installed 2026-12-11 from the winget source; logged in to the owner's personal account. Claude can commit, push and check Pages with it (after asking) |
 | Node.js | not installed | Not needed |
