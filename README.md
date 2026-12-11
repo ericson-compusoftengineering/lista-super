@@ -15,7 +15,7 @@ on the phone through Chrome. Lists are stored only on the phone.
 ## Test on the PC
 
 ```text
-uv run python -m http.server 8000 --directory docs
+uv run --python 3.12 python -m http.server 8000 --directory docs
 ```
 
 Open http://localhost:8000 in Chrome. Press F12, then the phone icon
@@ -39,7 +39,8 @@ Open http://localhost:8000 in Chrome. Press F12, then the phone icon
 | `docs/manifest.webmanifest` | App name, icon, full screen |
 | `docs/sw.js` | Offline support |
 | `docs/icons/` | Icons, made by `tools/make_icons.py` |
-| `tools/make_icons.py` | `uv run python tools/make_icons.py` |
+| `tools/make_icons.py` | `uv run tools/make_icons.py` (needs internet the first time, to fetch Pillow) |
+| `tools/make_icons.py.lock` | Exact package versions for the icon script |
 | `PLAN.md`, `CLAUDE.md` | Design decisions and working notes |
 
 ## Record
@@ -51,3 +52,7 @@ Open http://localhost:8000 in Chrome. Press F12, then the phone icon
   No new tools; plain HTML, CSS and JavaScript edited in VS Code.
 - Version 1.2.0 (2026-12-11): press and hold a list on Home to select several
   and delete them. No new tools.
+- 2026-12-11, housekeeping (app unchanged, still 1.2.0): removed the unused uv
+  project (`main.py`, `pyproject.toml`, `uv.lock`, `.python-version`). The icon
+  script now lists Pillow in its own header, locked at Pillow 13.0.0 in
+  `tools/make_icons.py.lock`; checked that it makes identical icons.

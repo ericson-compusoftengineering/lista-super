@@ -1,6 +1,14 @@
-﻿"""Make the Lista Super app icons in docs/icons/.
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#     "pillow>=13.0.0",
+# ]
+# ///
+"""Make the Lista Super app icons in docs/icons/.
 
-Run from the project folder:  uv run python tools/make_icons.py
+Run from the repository folder:  uv run tools/make_icons.py
+uv reads the package list above (and make_icons.py.lock for the exact versions)
+and sets up a temporary environment; no project or .venv folder is needed.
 
 Draws a white checklist (two ticked boxes, one empty) on green.
 - icon-192.png, icon-512.png: rounded square, for browsers and desktops.

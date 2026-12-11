@@ -229,3 +229,5 @@ time the app is opened with internet.
 - [x] Delete several lists (press and hold) agreed 2026-12-11; v1.2.0 written.
 - [x] Owner tested v1.2.0 on the PC (2026-12-11): works. Published.
 - [ ] Check v1.2.0 on both phones (press and hold).
+- [x] Housekeeping (2026-12-11): unused uv project removed; the icon script
+      carries its own package list and lock file (`uv run tools/make_icons.py`).

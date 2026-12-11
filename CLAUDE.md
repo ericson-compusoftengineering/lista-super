@@ -40,10 +40,14 @@ by the owner and published 2026-12-11; to be checked on both phones.
 
 ## Rules for this project
 
-- The Git repository and the Python environment stay in this local folder, never
-  in OneDrive or SharePoint.
-- Python: run with `uv run`; add packages only with `uv add`, after asking.
-  No pip, no other environments.
+- The Git repository stays in this local folder, never in OneDrive or
+  SharePoint.
+- Python: run with `uv run`; no pip, no other environments. The app itself uses
+  no Python. There is no uv project (removed 2026-12-11, owner's decision): the
+  only script, `tools/make_icons.py`, lists its packages in its own header
+  (`uv add --script`, after asking) with exact versions in
+  `tools/make_icons.py.lock` (`uv lock --script`), so anyone can rebuild the
+  same environment.
 - The repository is public. Never commit personal data (for example exported
   backups `lista-super-backup-*.json`), passwords or keys.
 - Commits use the owner's normal Git name and email (the global Git settings).
@@ -60,9 +64,8 @@ listsuper\                  the Git repository (named lista-super on GitHub)
 ├─ PLAN.md                  design and decisions
 ├─ README.md                what the project is, how to test and publish
 ├─ .gitignore               what Git must never store
-├─ pyproject.toml, uv.lock, .python-version   Python setup (uv), for the icons
-├─ main.py                  starter file from uv
-├─ tools\make_icons.py      makes docs\icons (uv run python tools/make_icons.py)
+├─ tools\make_icons.py      makes docs\icons (uv run tools/make_icons.py)
+├─ tools\make_icons.py.lock exact package versions for that script (Pillow)
 └─ docs\                    the app; GitHub Pages publishes this folder
    ├─ index.html, style.css, app.js
    ├─ manifest.webmanifest, sw.js
@@ -73,7 +76,7 @@ listsuper\                  the Git repository (named lista-super on GitHub)
 
 | Task | Command |
 |---|---|
-| Test on the PC | `uv run python -m http.server 8000 --directory docs`, then open http://localhost:8000 |
+| Test on the PC | `uv run --python 3.12 python -m http.server 8000 --directory docs`, then open http://localhost:8000 |
 | Commit (owner, usual way) | VS Code Source Control: stage with **+**, write a message, **Commit**, then **Sync Changes** |
 | Commit (command line) | `git add .` → `git status` (check the list) → `git commit -m "..."` |
 | Check Pages build | `gh api repos/<username>/lista-super/pages/builds/latest` |
@@ -85,7 +88,7 @@ listsuper\                  the Git repository (named lista-super on GitHub)
 |---|---|---|
 | Git for Windows | 2.56.0 | Git Bash, Git GUI and Git CMD come with it |
 | Git Credential Manager | (with Git) | GitHub login already saved: the owner's personal account |
-| uv | 0.13.7 | Python project, Python 3.12 or newer |
+| uv | 0.13.7 | Runs the test web server and `tools/make_icons.py` (Python 3.12 or newer). Note: a Miniconda environment may be active in the terminal (`VIRTUAL_ENV`); uv warns and ignores it for the script, which is fine |
 | VS Code | | Editor; Claude Code runs inside it |
 | GitHub CLI (`gh`) | 2.106.1 | Installed 2026-12-11 from the winget source; logged in to the owner's personal account. Claude can commit, push and check Pages with it (after asking) |
 | Node.js | not installed | Not needed |
