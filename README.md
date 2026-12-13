@@ -1,9 +1,9 @@
 # Lista Super
 
-A minimalist shopping-list app for Android: paste a plain-text list, tick items
+A minimalist shopping-list app for Android and iPhone: paste a plain-text list, tick items
 into the trolley, and keep a history of past trips. It is a Progressive Web App
 (PWA): plain HTML, CSS and JavaScript, published with GitHub Pages and installed
-on the phone through Chrome. Lists are stored only on the phone.
+on the phone through Chrome or Safari. Lists are stored only on the phone.
 
 **App version:** 1.2.0
 
@@ -11,6 +11,8 @@ on the phone through Chrome. Lists are stored only on the phone.
 
 1. On the phone, open `https://<username>.github.io/lista-super/` in Chrome.
 2. Tap ⋮ → **Install app**.
+
+On iPhone: open the same address in Safari → Share → **Add to Home Screen**.
 
 ## Test on the PC
 

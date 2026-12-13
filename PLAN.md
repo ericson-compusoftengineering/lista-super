@@ -1,13 +1,14 @@
 # Lista Super: plan
 
-The agreed design and decisions. Status: v1.2.0 live. v1.1.0 (named lists,
-section 3a) and v1.2.0 (delete several lists, section 3 Home) tested on the
-PC and published 2026-12-11.
-Last updated 2026-12-11.
+The agreed design and decisions. Status: v1.2.0 live, nothing in progress.
+v1.1.0 (named lists, section 3a) and v1.2.0 (delete several lists, section 3
+Home) tested on the PC and published 2026-12-11. Ideas discussed but not
+planned: section 9.
+Last updated 2026-12-14.
 
 ## 1. Goal
 
-A minimalist Android shopping-list app that turns plain text into an interactive
+A minimalist shopping-list app for Android and iPhone that turns plain text into an interactive
 checklist and keeps a history of past trips. Personal use only: no Play Store, no
 accounts, no cloud sync, no special permissions. Data stays on the phone.
 
@@ -18,7 +19,8 @@ accounts, no cloud sync, no special permissions. Data stays on the phone.
   repository `lista-super`.
 - **Install:** open the address in Chrome on Android, then ⋮ → Install app.
   Chrome builds a real app on the phone (a "WebAPK"): icon in the app drawer,
-  full screen, works offline.
+  full screen, works offline. On iPhone: Safari → Share → **Add to Home
+  Screen** (working since 2026-12-10).
 - **Why not a hand-built APK:** Android Studio (about 10 GB, Kotlin, Gradle) or
   Node.js with Capacitor or Expo means a lot of new tooling for a small app.
   If an `.apk` file is ever wanted, the same code can be packaged with
@@ -158,27 +160,11 @@ used to fill a shopping list quickly.
 | `docs/app.js` | All logic and saving |
 | `docs/manifest.webmanifest` | App name "Lista Super", icon, full screen; makes Chrome offer "Install app" |
 | `docs/sw.js` | Service worker: works offline, picks up updates |
-| `docs/icons/` | 192 px and 512 px PNG icons, generated with Python (`uv run`) |
+| `docs/icons/` | 192 px and 512 px PNG icons, made by `tools/make_icons.py` |
+| `tools/make_icons.py`, `.lock` | Icon script: `uv run tools/make_icons.py`; Pillow listed in its header, exact versions in the lock file |
 | `README.md` | What it is, how to test, publish and update; app version |
-| `.gitignore` | What Git must never store (below) |
-
-Planned `.gitignore`:
-
-```gitignore
-# Python environment and caches
-.venv/
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-
-# Backups exported from the phone (personal shopping data)
-lista-super-backup-*.json
-
-# Keys and secrets (never commit)
-*.keystore
-*.jks
-.env
-```
+| `CLAUDE.md` | Working notes for Claude: status, how a feature is done, conventions, testing |
+| `.gitignore` | What Git must never store: Python caches, exported backups `lista-super-backup-*.json`, keys and secrets |
 
 ## 7. Git and GitHub sequence
 
@@ -231,3 +217,16 @@ time the app is opened with internet.
 - [ ] Check v1.2.0 on both phones (press and hold).
 - [x] Housekeeping (2026-12-11): unused uv project removed; the icon script
       carries its own package list and lock file (`uv run tools/make_icons.py`).
+
+## 9. Ideas discussed, not planned
+
+- **A "real" app** (2026-12-11): possible without rewriting, with
+  PWABuilder.com (Android package that still opens the site) or Capacitor
+  (needs Node.js and Android Studio; iPhone needs a Mac and a paid Apple
+  developer account). Decision: stay a PWA; reconsider only for features a
+  browser cannot do (widgets, reminders).
+- **Online sync** between phones (Firebase or Supabase): postponed, needs an
+  account and sign-in (section 5). Named lists are loaded on each phone from
+  `.txt` files instead.
+- **Vibration on press-and-hold:** rejected, no sounds or vibration.
+- **Select all** in selection mode: rejected, keeps the top bar simple.
