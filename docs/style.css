@@ -304,3 +304,73 @@ textarea:focus { outline: none; border-color: var(--accent); }
 }
 .history-item.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .history-item.selected .select-dot { background: var(--accent); border-color: var(--accent); }
+
+/* ---------- Sort, supermarket aisles, Edit as text (v1.3.0) ---------- */
+.title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.small-link { font-size: 0.9rem; padding: 0.5rem 0.25rem; }
+
+.sort-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.seg {
+  display: inline-flex;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.seg button {
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--card);
+  border: 0;
+}
+.seg button + button { border-left: 1.5px solid var(--accent); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+.store-pick {
+  flex: 1;
+  min-width: 8rem;
+  min-height: 40px;
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+}
+
+/* Aisle headings inside To Buy */
+.aisle-head {
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Supermarket aisles screen */
+.sample {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+  tab-size: 4;
+  background: var(--card);
+  border-radius: 10px;
+  color: var(--muted);
+}
+.store-top { display: flex; align-items: center; }
+.store-top .named-head { flex: 1; }
+.store-top.open { border-bottom: 1px solid var(--line); }
+.store-top.open .named-head { border-bottom: 0; }
+.aisle-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.aisle-row:last-child { border-bottom: 0; }

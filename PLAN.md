@@ -1,9 +1,10 @@
 # Lista Super: plan
 
-The agreed design and decisions. Status: v1.2.0 live, nothing in progress.
-v1.1.0 (named lists, section 3a) and v1.2.0 (delete several lists, section 3
-Home) tested on the PC and published 2026-12-11. Ideas discussed but not
-planned: section 9.
+The agreed design and decisions. Status: v1.2.0 live; v1.3.0 (sort To Buy,
+supermarket aisles, Edit as text: section 3b) agreed, written and tested on
+the PC 2026-12-14, not yet published. v1.1.0 (named lists, section 3a) and v1.2.0 (delete several lists,
+section 3 Home) tested on the PC and published 2026-12-11. Ideas discussed but
+not planned: section 9.
 Last updated 2026-12-14.
 
 ## 1. Goal
@@ -63,11 +64,79 @@ accounts, no cloud sync, no special permissions. Data stays on the phone.
   crossed out; ↺ restores an item to To Buy. Deleted items are never erased on
   their own: they are a record of what was not found or not wanted.
 - **"Create a new list based on this":** copies all items, including those in
-  the Trolley and Deleted, into a new list, all reset to To Buy.
+  the Trolley and Deleted, into a new list, all reset to To Buy (and its sort
+  and supermarket, v1.3.0).
 - **"Delete this list":** small, at the bottom, asks to confirm.
-- All lists stay editable. Items keep the order they were entered in every
-  section. No undo bar: the Deleted section does that job.
+- All lists stay editable. Items are stored in the order they were entered;
+  To Buy and In the Trolley can be shown sorted (section 3b). Deleted keeps
+  the entered order. No undo bar: the Deleted section does that job.
 - Labels in English.
+
+## 3b. Sort, supermarket aisles, Edit as text (v1.3.0, agreed 2026-12-14)
+
+### Sort To Buy
+
+- Under the To Buy heading, a switch: **As entered · A–Z · Aisle**.
+- Sorting only changes how items are **shown**; the stored order stays. In the
+  Trolley follows the same sort (no aisle headings there, to keep it compact).
+  Deleted is not sorted.
+- Each list remembers its own choice. A new list starts with the sort and
+  supermarket picked last; "Create a new list based on this" copies them.
+- **A–Z** ignores capital letters.
+- **Aisle:** a drop-down next to the switch picks the supermarket; it can be
+  changed at any time on any list and only re-sorts (no items change). To Buy
+  then shows small aisle headings in walking order, items A–Z within an aisle,
+  and items matching no keyword under **Other** at the end.
+- With no aisle files loaded, Aisle shows a hint pointing to the Aisles
+  screen and the items as entered.
+
+### Matching an item to an aisle
+
+- A keyword matches when it appears at the **start of a word** in the item,
+  ignoring capitals and extra spaces: "milk" matches "Milk 2L" and "Almond
+  milk"; "apple" matches "Apples".
+- If several keywords match, the **longest** wins ("apple juice" in Drinks
+  beats "apple" in Fruit & Veg); equal length: the aisle earlier in the file.
+- The app does not guess spellings: an item that matches nothing shows under
+  Other, which shows which keywords to add.
+
+### Aisles screen (opened from Home: "Supermarket aisles")
+
+- One `.txt` file per supermarket, loaded with **+ Add from .txt file**
+  (several at once). Name from the file name: `aisles_` dropped, `_` → space:
+  `aisles_shop_suburb.txt` → "shop suburb". A file with the name of an existing
+  supermarket (ignoring capitals) **replaces** it.
+- File format (UTF-8), aisles in walking order:
+
+  ```text
+  Fruit&Vege:
+  	apple
+  	banana
+  Bakery:
+  	bread
+  	roll
+  ```
+
+  A line ending in `:` is an aisle name; the lines under it are its keywords
+  (tab or spaces in front, or none). Blank lines skipped; bullets removed;
+  keywords stored in lower case; lines before the first aisle are ignored.
+- The screen lists the supermarkets (alphabetical) with "n aisles"; tapping one
+  shows its aisles and keywords to check the file; ✕ deletes (asks first).
+- Supermarket files stay on the phone and in backups, never in the repository.
+
+### Edit as text
+
+- **Edit as text** by the To Buy heading (hidden when To Buy is empty or the
+  text box is already open) opens the "Add items" box filled with the To Buy
+  items, one per line, **in the order shown at that moment** (no aisle names).
+  **Add** becomes **Save**; Load list is hidden meanwhile.
+- **Save:** a line equal to an item (ignoring capitals and extra spaces) keeps
+  that item; items whose line was removed move to **Deleted**; new lines
+  become new To Buy items. The text's order becomes the To Buy "As entered"
+  order. An item deleted with ✕ while the box is open comes back if its line
+  is still in the text. **Cancel** changes nothing.
+- To copy the list as text (e.g. to a messaging app): Edit as text, select
+  all, copy, Cancel.
 
 ## 3a. Named lists (v1.1.0, agreed 2026-12-11)
 
@@ -133,10 +202,17 @@ used to fill a shopping list quickly.
 - Shape of the saved data:
 
   ```text
-  lists: [ { id, name, created, items: [ { id, text, state } ] } ]
+  lists: [ { id, name, created, items: [ { id, text, state } ], sort?, store? } ]
   state: "toBuy" | "trolley" | "deleted"
+  sort:  "entered" | "az" | "aisle"    (v1.3.0; missing = "entered")
+  store: id of a supermarket in stores  (v1.3.0; optional)
   named: [ { id, name, items: [ "text", ... ] } ]     (v1.1.0; items in lower case)
+  stores: [ { id, name, aisles: [ { name, keywords: [ "text", ... ] } ] } ]   (v1.3.0)
+  lastSort, lastStore: the sort and supermarket picked last (v1.3.0; optional)
   ```
+
+- Backups (v1.3.0) also carry `stores`; import adds supermarkets not on the
+  phone yet (same name: the phone's copy is kept), like named lists.
 
 - Backups (v1.1.0) also carry `named`. Importing adds lists and named lists
   that are not on the phone yet; a named list with the same name as one on
@@ -155,7 +231,7 @@ used to fill a shopping list quickly.
 
 | File | Purpose |
 |---|---|
-| `docs/index.html` | All screens in one page (Home, List, Load list, Named lists) |
+| `docs/index.html` | All screens in one page (Home, List, Load list, Named lists, Aisles) |
 | `docs/style.css` | Clean look, large tap targets |
 | `docs/app.js` | All logic and saving |
 | `docs/manifest.webmanifest` | App name "Lista Super", icon, full screen; makes Chrome offer "Install app" |
@@ -203,18 +279,20 @@ time the app is opened with internet.
       Site checked: all files served.
 - [x] Installed and working on Android (Chrome) and iPhone (Safari → Add to
       Home Screen), 2026-12-10.
-- [ ] Optional v1.0.1: add a 180 px `apple-touch-icon` for a proper iPhone
-      Home Screen icon, if the current one looks wrong.
-- [ ] Check on the phone whether Export opens the Share menu or saves to
-      Downloads (Chrome may not share `.json` files).
 - [x] Named lists (section 3a) agreed with the owner, 2026-12-11; v1.1.0
       written.
 - [x] Owner tested v1.1.0 on the PC (2026-12-11): works. Published.
-- [ ] Check v1.1.0 on both phones (file picker for
-      `.txt` on Android and iPhone).
 - [x] Delete several lists (press and hold) agreed 2026-12-11; v1.2.0 written.
 - [x] Owner tested v1.2.0 on the PC (2026-12-11): works. Published.
-- [ ] Check v1.2.0 on both phones (press and hold).
+- [x] Checked on both phones (2026-12-14): `.txt` file picker, press and
+      hold, Export backup all work; the iPhone Home Screen icon looks fine, so
+      no separate iPhone icon is needed.
+- [x] Sort To Buy, supermarket aisles, Edit as text (section 3b) agreed
+      2026-12-14; v1.3.0 written.
+- [x] Owner tested v1.3.0 on the PC (2026-12-14): works. Also agreed: items
+      A–Z within an aisle; a new list starts with the sort and supermarket
+      used last; a line kept in Edit as text brings back its item.
+- [ ] Publish v1.3.0.
 - [x] Housekeeping (2026-12-11): unused uv project removed; the icon script
       carries its own package list and lock file (`uv run tools/make_icons.py`).
 

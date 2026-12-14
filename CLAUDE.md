@@ -14,9 +14,13 @@ accounts, no cloud, no special permissions. Lists are saved on the phone.
 ## Status (2026-12-14): start here
 
 **Version 1.2.0 is live** on GitHub Pages (public repository `lista-super`,
-published from `main` / `/docs`). Everything is committed and pushed; no work
-is in progress. Installed on the owner's Android phone (Chrome) and an iPhone
-(Safari → Add to Home Screen).
+published from `main` / `/docs`). Installed on the owner's Android phone
+(Chrome) and an iPhone (Safari → Add to Home Screen).
+
+**Version 1.3.0 is written, not committed** (2026-12-14): sort To Buy (As
+entered / A–Z / Aisle), Supermarket aisles screen (`aisles_*.txt` files), Edit
+as text (PLAN.md 3b). Automated check passed (47 checks); the owner tested
+it on the PC and agreed. Next: commit and publish when asked.
 
 | Version | Date | What it added | Design |
 |---|---|---|---|
@@ -24,9 +28,11 @@ is in progress. Installed on the owner's Android phone (Chrome) and an iPhone
 | 1.1.0 | 2026-12-11 | Named lists: **Load list** screen (pick items from ready-made lists), **Add/Delete Named List** screen (`.txt` files) | PLAN.md 3a |
 | 1.2.0 | 2026-12-11 | Press and hold a list on Home to select several and **Delete selected** | PLAN.md 3 (Home) |
 | (housekeeping) | 2026-12-11 | Unused uv project removed; icon script self-contained | below |
+| 1.3.0 | 2026-12-14 (not published) | Sort To Buy and Trolley (As entered, A–Z, by supermarket aisle); **Supermarket aisles** screen; **Edit as text** | PLAN.md 3b |
 
-Still open (PLAN.md section 8): check v1.1.0 and v1.2.0 on both phones; two
-small optional items from v1.0.0. Next: the owner will bring new feature ideas.
+Still open (PLAN.md section 8): only publishing v1.3.0. Earlier versions were
+checked on both phones (2026-12-14). Next: the owner will bring new feature
+ideas.
 
 ## How we work
 
@@ -53,7 +59,7 @@ small optional items from v1.0.0. Next: the owner will bring new feature ideas.
    question first.
 3. Claude writes the design into PLAN.md first, then the code.
 4. Bump `APP_VERSION` in `docs/app.js`, the version in README.md, and `CACHE`
-   in `docs/sw.js` (`lista-super-v3` now: next is v4). Add a line to the
+   in `docs/sw.js` (`lista-super-v4` now: next is v5). Add a line to the
    README "Record".
 5. Automated check (see "Testing" below), plus a screenshot at phone size in
    light and dark mode.
@@ -71,7 +77,8 @@ small optional items from v1.0.0. Next: the owner will bring new feature ideas.
 - One page, several screens (`<main class="view">`), shown with `showView()`.
   Each screen has its own address so the phone's Back button works:
   `#/` Home, `#/select` Home in selection mode, `#/list/<id>` a list,
-  `#/list/<id>/load` Load list, `#/named` Add/Delete Named List. `route()` in
+  `#/list/<id>/load` Load list, `#/named` Add/Delete Named List, `#/aisles`
+  Supermarket aisles. `route()` in
   `app.js` decides what to show.
 - Data in `localStorage` key `listaSuper.v1` (shape in PLAN.md section 5).
   New fields must be optional: `loadData()` fills them in for data saved by
@@ -91,7 +98,13 @@ and run Chrome headless with its own profile (`--user-data-dir=<scratchpad>`),
 `--virtual-time-budget=20000`, `--enable-logging=stderr --v=0`, printing each
 result with `console.log` so progress is visible. Wrap the run in
 `timeout 60`. Gotcha: never call `history.back()` past the iframe's first
-page, or Chrome leaves the test page and hangs. Afterwards stop the test
+page, or Chrome leaves the test page and hangs. More gotchas (2026-12-14):
+reading real `File` objects can stall under virtual time, so pass stand-ins
+`{ name, text: async () => '...' }` to the import functions; the service
+worker caches every page, so a changed test page needs a fresh
+`--user-data-dir`; headless Chrome's window is at least 500 px wide, so take
+phone screenshots of a page holding the app in a 412 px `<iframe>`
+(`--blink-settings=preferredColorScheme=0` for dark). Afterwards stop the test
 server and any Chrome started with the scratchpad profile (by process id).
 
 ## Rules for this project

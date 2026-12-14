@@ -5,7 +5,7 @@ into the trolley, and keep a history of past trips. It is a Progressive Web App
 (PWA): plain HTML, CSS and JavaScript, published with GitHub Pages and installed
 on the phone through Chrome or Safari. Lists are stored only on the phone.
 
-**App version:** 1.2.0
+**App version:** 1.3.0
 
 ## Use it
 
@@ -35,7 +35,7 @@ Open http://localhost:8000 in Chrome. Press F12, then the phone icon
 
 | File | Purpose |
 |---|---|
-| `docs/index.html` | All screens (Home, List, Load list, Named lists) |
+| `docs/index.html` | All screens (Home, List, Load list, Named lists, Supermarket aisles) |
 | `docs/style.css` | Look; light and dark follow the phone |
 | `docs/app.js` | Logic and saving (`localStorage`) |
 | `docs/manifest.webmanifest` | App name, icon, full screen |
@@ -58,3 +58,6 @@ Open http://localhost:8000 in Chrome. Press F12, then the phone icon
   project (`main.py`, `pyproject.toml`, `uv.lock`, `.python-version`). The icon
   script now lists Pillow in its own header, locked at Pillow 13.0.0 in
   `tools/make_icons.py.lock`; checked that it makes identical icons.
+- Version 1.3.0 (2026-12-14): sort To Buy (As entered, A–Z, by supermarket
+  aisle from `aisles_*.txt` files), Supermarket aisles screen, Edit as text.
+  No new tools.

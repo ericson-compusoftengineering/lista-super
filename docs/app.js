@@ -2,9 +2,10 @@
 // Data is kept in the phone's browser storage (localStorage) and saved on every change.
 'use strict';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const STORAGE_KEY = 'listaSuper.v1';
 const STATES = ['toBuy', 'trolley', 'deleted'];
+const SORTS = ['entered', 'az', 'aisle'];
 
 // ---------- Data ----------
 
@@ -15,6 +16,9 @@ let lastView = null;         // 'home' | 'list' | 'load' | 'named': the screen s
 let load = null;             // ticks on the Load list screen (screen 3)
 let loadPushed = false;      // true when screen 3 was opened with the button (so Back can go back)
 let namedPushed = false;     // the same for screen 4
+let aislesPushed = false;    // the same for screen 5
+let shownToBuy = [];         // To Buy items in the order shown on screen 2 (for "Edit as text")
+let editing = null;          // ids of the To Buy items put in the text box by "Edit as text"
 
 function loadData() {
   try {
@@ -22,14 +26,15 @@ function loadData() {
     if (raw) {
       const saved = JSON.parse(raw);
       if (saved && Array.isArray(saved.lists)) {
-        if (!Array.isArray(saved.named)) saved.named = []; // data saved by v1.0.0
+        if (!Array.isArray(saved.named)) saved.named = [];   // data saved by v1.0.0
+        if (!Array.isArray(saved.stores)) saved.stores = []; // data saved before v1.3.0
         return saved;
       }
     }
   } catch (err) {
     console.error('Could not read saved lists', err);
   }
-  return { version: 1, lists: [], named: [] };
+  return { version: 1, lists: [], named: [], stores: [] };
 }
 
 function save() {
@@ -63,6 +68,9 @@ function createList(texts = []) {
     created: new Date().toISOString(),
     items: texts.map((text) => ({ id: newId(), text, state: 'toBuy' })),
   };
+  // A new list starts with the sort and supermarket picked last.
+  if (data.lastSort) list.sort = data.lastSort;
+  if (data.lastStore) list.store = data.lastStore;
   data.lists.push(list);
   save();
   return list;
@@ -88,8 +96,94 @@ function namedItems(texts) {
   return [...new Set(texts.map(itemKey).filter(Boolean))];
 }
 
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+const byText = (a, b) => a.text.localeCompare(b.text, undefined, { sensitivity: 'base' });
+
 function sortedNamed() {
-  return [...data.named].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  return [...data.named].sort(byName);
+}
+
+// ---------- Supermarket aisles (v1.3.0) ----------
+
+function sortedStores() {
+  return [...data.stores].sort(byName);
+}
+
+// "aisles_shop_suburb.txt" -> "shop suburb".
+function storeName(fileName) {
+  const base = fileName.replace(/\.txt$/i, '').trim();
+  const name = base.replace(/^aisles(?:[_\s-]+|$)/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+  return name || base;
+}
+
+// An aisle file: a line ending in ":" starts an aisle; the lines under it are its keywords.
+function parseAisles(text) {
+  const aisles = [];
+  let aisle = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.endsWith(':')) {
+      const name = line.slice(0, -1).trim();
+      aisle = name ? { name, keywords: [] } : null;
+      if (aisle) aisles.push(aisle);
+      continue;
+    }
+    const [keyword] = parseLines(line); // removes bullets and numbering
+    if (!aisle || !keyword) continue;   // lines before the first aisle are ignored
+    const key = itemKey(keyword);
+    if (!aisle.keywords.includes(key)) aisle.keywords.push(key);
+  }
+  return aisles;
+}
+
+// The supermarket used for a list: its own, else the one picked last, else the first by name.
+function storeFor(list) {
+  return data.stores.find((s) => s.id === list.store) ||
+    data.stores.find((s) => s.id === data.lastStore) ||
+    sortedStores()[0] || null;
+}
+
+// True when keyword appears at the start of a word in text ("milk" in "almond milk 1l").
+function startsWord(text, keyword) {
+  for (let i = text.indexOf(keyword); i !== -1; i = text.indexOf(keyword, i + 1)) {
+    if (i === 0 || !/[\p{L}\p{N}]/u.test(text[i - 1])) return true;
+  }
+  return false;
+}
+
+// Index of the aisle an item belongs to, or -1 (Other). The longest matching keyword wins;
+// for equal length, the aisle earlier in the file.
+function aisleOf(store, text) {
+  const key = itemKey(text);
+  let best = -1, bestLength = 0;
+  store.aisles.forEach((aisle, n) => {
+    for (const keyword of aisle.keywords) {
+      if (keyword.length > bestLength && startsWord(key, keyword)) {
+        best = n;
+        bestLength = keyword.length;
+      }
+    }
+  });
+  return best;
+}
+
+// Items in the order a list shows them, as groups [{ name, items }] (name null: no heading).
+// Sorting only changes the display; the stored order stays.
+function arrange(items, list) {
+  const sort = list.sort || 'entered';
+  if (sort === 'az') return [{ name: null, items: [...items].sort(byText) }];
+  const store = sort === 'aisle' ? storeFor(list) : null;
+  if (!store) return [{ name: null, items }];
+  const groups = store.aisles.map((aisle) => ({ name: aisle.name, items: [] }));
+  const other = { name: 'Other', items: [] };
+  for (const item of items) {
+    const n = aisleOf(store, item.text);
+    (n < 0 ? other : groups[n]).items.push(item);
+  }
+  return [...groups, other]
+    .filter((g) => g.items.length)
+    .map((g) => ({ name: g.name, items: g.items.sort(byText) }));
 }
 
 // ---------- Small DOM helpers ----------
@@ -108,10 +202,12 @@ function el(tag, className, text) {
 //   "#/list/<id>"       a list (screen 2)
 //   "#/list/<id>/load"  Load list for that list (screen 3)
 //   "#/named"           Add/Delete Named List (screen 4)
+//   "#/aisles"          Supermarket aisles (screen 5)
 //   anything else       Home (screen 1)
 
 function route() {
   if (location.hash === '#/named') return showNamed();
+  if (location.hash === '#/aisles') return showAisles();
   if (location.hash === '#/select') {
     if (selected.size) return showHome(true);
     history.replaceState(null, '', '#/'); // e.g. the page was reloaded in selection mode
@@ -146,6 +242,7 @@ function showHome(selectMode = false) {
   current = null;
   lastView = 'home';
   namedPushed = false;
+  aislesPushed = false;
   selecting = selectMode;
   if (!selecting) selected.clear();
   showView('home');
@@ -280,14 +377,69 @@ function renderItems() {
   const groups = { toBuy: [], trolley: [], deleted: [] };
   for (const item of current.items) (groups[item.state] || groups.toBuy).push(item);
 
-  $('tobuy').replaceChildren(...groups.toBuy.map(itemRow));
-  $('trolley').replaceChildren(...groups.trolley.map(itemRow));
+  // To Buy: sorted, with aisle headings when sorted by aisle. Trolley: same sort, no headings.
+  const toBuy = arrange(groups.toBuy, current);
+  shownToBuy = toBuy.flatMap((g) => g.items);
+  const rows = [];
+  for (const g of toBuy) {
+    if (g.name !== null) rows.push(el('li', 'aisle-head', g.name));
+    rows.push(...g.items.map(itemRow));
+  }
+  $('tobuy').replaceChildren(...rows);
+  $('trolley').replaceChildren(...arrange(groups.trolley, current).flatMap((g) => g.items).map(itemRow));
   $('deleted').replaceChildren(...groups.deleted.map(itemRow));
 
   $('count-tobuy').textContent = `(${groups.toBuy.length})`;
   $('count-trolley').textContent = `(${groups.trolley.length})`;
   $('count-deleted').textContent = `(${groups.deleted.length})`;
   $('tobuy-empty').hidden = groups.toBuy.length > 0;
+  renderSortBar(groups.toBuy.length + groups.trolley.length > 0);
+  updateEditButton();
+}
+
+// The sort switch (As entered · A–Z · Aisle) and the supermarket drop-down.
+function renderSortBar(hasItems) {
+  const sort = current.sort || 'entered';
+  const aisle = sort === 'aisle';
+  const stores = sortedStores();
+  $('sort-row').hidden = !hasItems;
+  for (const b of document.querySelectorAll('#sort-row [data-sort]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.sort === sort));
+  }
+  $('store-pick').hidden = !aisle || stores.length === 0;
+  $('no-stores').hidden = !hasItems || !aisle || stores.length > 0;
+  if (aisle && stores.length) {
+    $('store-pick').replaceChildren(...stores.map((s) => {
+      const option = el('option', null, s.name);
+      option.value = s.id;
+      return option;
+    }));
+    $('store-pick').value = storeFor(current).id;
+  }
+}
+
+function setSort(sort) {
+  current.sort = sort;
+  data.lastSort = sort;
+  if (sort === 'aisle') {
+    const store = storeFor(current);
+    if (store) current.store = store.id;
+  }
+  save();
+  renderItems();
+}
+
+// Changing the supermarket only re-sorts; no items change.
+function pickStore(id) {
+  current.store = id;
+  data.lastStore = id;
+  save();
+  renderItems();
+}
+
+// "Edit as text": only when To Buy has items and the text box is closed.
+function updateEditButton() {
+  $('edit-text').hidden = shownToBuy.length === 0 || !$('add-panel').hidden;
 }
 
 function itemRow(item) {
@@ -324,23 +476,65 @@ function setState(item, state) {
   renderItems();
 }
 
-// Add items panel
+// Add items panel. In "Edit as text" mode (editing set) Add becomes Save and Load list hides.
 function openAddPanel() {
   $('add-panel').hidden = false;
   $('add-toggle').hidden = true;
+  $('add-submit').textContent = editing ? 'Save' : 'Add';
+  $('load-open').hidden = !!editing;
+  updateEditButton();
   $('add-text').focus();
 }
 
 function closeAddPanel() {
+  editing = null;
   $('add-text').value = '';
   $('add-panel').hidden = true;
   $('add-toggle').hidden = false;
+  updateEditButton();
+}
+
+function submitAddPanel() {
+  if (editing) saveEditedText();
+  else addItems();
 }
 
 function addItems() {
   const texts = parseLines($('add-text').value);
   for (const text of texts) current.items.push({ id: newId(), text, state: 'toBuy' });
   if (texts.length) save();
+  closeAddPanel();
+  renderItems();
+}
+
+// "Edit as text": the To Buy items, one per line, in the order shown (no aisle names).
+function openEditText() {
+  editing = shownToBuy.map((i) => i.id);
+  $('add-text').value = shownToBuy.map((i) => i.text).join('\n');
+  openAddPanel();
+}
+
+// Save: a line equal to an item keeps it; items whose line was removed move to Deleted;
+// new lines become new To Buy items. The text's order becomes the stored ("As entered") order.
+function saveEditedText() {
+  const pool = editing.map((id) => current.items.find((i) => i.id === id)).filter(Boolean);
+  const used = new Set();
+  const ordered = [];
+  for (const text of parseLines($('add-text').value)) {
+    const match = pool.find((i) => !used.has(i) && itemKey(i.text) === itemKey(text));
+    if (match) {
+      used.add(match);
+      match.text = text;
+      if (match.state === 'deleted') match.state = 'toBuy'; // deleted meanwhile, but the line was kept
+      ordered.push(match);
+    } else {
+      ordered.push({ id: newId(), text, state: 'toBuy' });
+    }
+  }
+  for (const item of pool) if (!used.has(item) && item.state === 'toBuy') item.state = 'deleted';
+  const placed = new Set(ordered);
+  current.items = [...current.items.filter((i) => !placed.has(i)), ...ordered];
+  save();
   closeAddPanel();
   renderItems();
 }
@@ -364,6 +558,9 @@ function finishRename() {
 // "Create a new list based on this": copy every item (also Trolley and Deleted), all back to To Buy.
 function copyList() {
   const copy = createList(current.items.map((i) => i.text));
+  if (current.sort) copy.sort = current.sort;   // keeps this list's sort and supermarket
+  if (current.store) copy.store = current.store;
+  save();
   location.replace('#/list/' + encodeURIComponent(copy.id));
 }
 
@@ -586,6 +783,110 @@ async function importNamedFiles(files) {
   }
 }
 
+// ---------- Screen 5: Supermarket aisles ----------
+
+let storesOpen = new Set();   // supermarkets shown opened (aisles and keywords visible)
+
+function openAisles() {
+  aislesPushed = true;
+  location.hash = '#/aisles';
+}
+
+function closeAisles() {
+  if (aislesPushed) history.back();
+  else location.replace('#/');
+}
+
+function showAisles() {
+  current = null;
+  lastView = 'aisles';
+  showView('aisles');
+  document.title = 'Supermarket aisles · Lista Super';
+  renderAisles();
+  window.scrollTo(0, 0);
+}
+
+function renderAisles() {
+  const stores = sortedStores();
+  $('store-list').replaceChildren(...stores.map(storeBlock));
+  $('stores-empty').hidden = stores.length > 0;
+}
+
+function storeBlock(store) {
+  const open = storesOpen.has(store.id);
+  const head = el('button', 'named-head' + (open ? ' open' : ''));
+  head.setAttribute('aria-expanded', String(open));
+  head.append(el('span', 'named-name', store.name), el('span', 'count', plural(store.aisles.length, 'aisle')));
+  head.addEventListener('click', () => {
+    if (open) storesOpen.delete(store.id);
+    else storesOpen.add(store.id);
+    renderAisles();
+  });
+
+  const remove = el('button', 'icon-btn remove', '✕');
+  remove.setAttribute('aria-label', 'Delete ' + store.name);
+  remove.addEventListener('click', () => {
+    if (!confirm(`Delete the supermarket “${store.name}”?`)) return;
+    data.stores = data.stores.filter((s) => s.id !== store.id);
+    save();
+    renderAisles();
+  });
+
+  const top = el('div', 'store-top' + (open ? ' open' : ''));
+  top.append(head, remove);
+  const li = el('li', 'named-block');
+  li.append(top);
+  if (open) {
+    const ul = el('ul');
+    ul.append(...store.aisles.map((aisle) => {
+      const row = el('li', 'aisle-row');
+      row.append(el('span', 'history-name', aisle.name),
+                 el('span', 'history-summary', aisle.keywords.join(', ') || '(no keywords)'));
+      return row;
+    }));
+    li.append(ul);
+  }
+  return li;
+}
+
+// Each .txt file becomes a supermarket ("aisles_shop_suburb.txt" -> "shop suburb").
+// A file with the name of an existing supermarket replaces it.
+async function importAisleFiles(files) {
+  const added = [], replaced = [], skipped = [];
+  for (const file of files) {
+    const name = storeName(file.name);
+    let aisles = [];
+    try {
+      aisles = parseAisles(await file.text());
+    } catch (err) {
+      console.error('Could not read ' + file.name, err);
+    }
+    if (!name || aisles.length === 0) {
+      skipped.push(file.name);
+      continue;
+    }
+    const existing = data.stores.find((s) => itemKey(s.name) === itemKey(name));
+    if (existing) {
+      existing.name = name;
+      existing.aisles = aisles;
+      replaced.push(name);
+    } else {
+      data.stores.push({ id: newId(), name, aisles });
+      added.push(name);
+    }
+  }
+  if (added.length || replaced.length) save();
+  renderAisles();
+
+  if (replaced.length || skipped.length) {
+    const lines = [];
+    if (added.length) lines.push('Added: ' + added.join(', '));
+    if (replaced.length) lines.push('Replaced: ' + replaced.join(', '));
+    if (skipped.length) lines.push('Skipped (no aisles found, or unreadable): ' + skipped.join(', '));
+    alert(lines.join('\n'));
+  }
+}
+
 // ---------- Backup ----------
 
 async function exportBackup() {
@@ -595,6 +896,7 @@ async function exportBackup() {
     exported: new Date().toISOString(),
     lists: data.lists,
     named: data.named,
+    stores: data.stores,
   };
   const fileName = `lista-super-backup-${dateText(new Date())}.json`;
   const file = new File([JSON.stringify(backup, null, 2)], fileName, { type: 'application/json' });
@@ -621,7 +923,7 @@ async function exportBackup() {
 
 function cleanList(raw) {
   const created = new Date(raw.created);
-  return {
+  const list = {
     id: String(raw.id || newId()),
     name: String(raw.name || defaultName()),
     created: isNaN(created) ? new Date().toISOString() : created.toISOString(),
@@ -633,6 +935,23 @@ function cleanList(raw) {
         state: STATES.includes(i.state) ? i.state : 'toBuy',
       })),
   };
+  if (SORTS.includes(raw.sort)) list.sort = raw.sort;           // v1.3.0, optional
+  if (typeof raw.store === 'string' && raw.store) list.store = raw.store;
+  return list;
+}
+
+function cleanStore(raw) {
+  if (!raw || typeof raw.name !== 'string' || !raw.name.trim() || !Array.isArray(raw.aisles)) return null;
+  const aisles = raw.aisles
+    .filter((a) => a && typeof a.name === 'string' && a.name.trim())
+    .map((a) => ({
+      name: a.name.trim(),
+      keywords: namedItems((Array.isArray(a.keywords) ? a.keywords : []).filter((k) => typeof k === 'string')),
+    }));
+  if (!aisles.length) return null;
+  // Keep the id so imported lists still point to their supermarket, unless it is already taken.
+  const id = String(raw.id || '');
+  return { id: id && !data.stores.some((s) => s.id === id) ? id : newId(), name: raw.name.trim(), aisles };
 }
 
 function cleanNamed(raw) {
@@ -666,16 +985,30 @@ async function importBackup(file) {
       }
     }
 
-    if (fresh.length === 0 && freshNamed.length === 0) {
+    const stores = (!Array.isArray(parsed) && Array.isArray(parsed.stores)) ? parsed.stores : [];
+    const storeNames = new Set(data.stores.map((s) => itemKey(s.name)));
+    const freshStores = [];
+    for (const raw of stores) {
+      const s = cleanStore(raw);
+      if (s && !storeNames.has(itemKey(s.name))) {
+        storeNames.add(itemKey(s.name));
+        freshStores.push(s);
+      }
+    }
+
+    if (fresh.length === 0 && freshNamed.length === 0 && freshStores.length === 0) {
       alert('Nothing new to import: everything in this backup is already here.');
       return;
     }
     const parts = [];
     if (fresh.length) parts.push(plural(fresh.length, 'list'));
     if (freshNamed.length) parts.push(plural(freshNamed.length, 'named list'));
-    if (!confirm(`Import ${parts.join(' and ')}?\nLists already on this phone are kept.`)) return;
+    if (freshStores.length) parts.push(plural(freshStores.length, 'supermarket'));
+    const what = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0];
+    if (!confirm(`Import ${what}?\nLists already on this phone are kept.`)) return;
     data.lists.push(...fresh);
     data.named.push(...freshNamed);
+    data.stores.push(...freshStores);
     save();
     showHome();
   } catch (err) {
@@ -728,7 +1061,21 @@ function start() {
 
   $('add-toggle').addEventListener('click', openAddPanel);
   $('add-cancel').addEventListener('click', closeAddPanel);
-  $('add-submit').addEventListener('click', addItems);
+  $('add-submit').addEventListener('click', submitAddPanel);
+  $('edit-text').addEventListener('click', openEditText);
+  for (const b of document.querySelectorAll('#sort-row [data-sort]')) {
+    b.addEventListener('click', () => setSort(b.dataset.sort));
+  }
+  $('store-pick').addEventListener('change', (e) => pickStore(e.target.value));
+
+  $('aisles-open').addEventListener('click', openAisles);
+  $('aisles-back').addEventListener('click', closeAisles);
+  $('aisles-add').addEventListener('click', () => $('aisles-file').click());
+  $('aisles-file').addEventListener('change', (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (files.length) importAisleFiles(files);
+  });
 
   $('copy-list').addEventListener('click', copyList);
   $('delete-list').addEventListener('click', deleteList);

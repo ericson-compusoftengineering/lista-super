@@ -36,6 +36,7 @@
         <button id="import" class="link">Import backup</button>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
         <p class="footer-line"><button id="named-open" class="link">Add/Delete Named List</button></p>
+        <p class="footer-line"><button id="aisles-open" class="link">Supermarket aisles</button></p>
         <p class="version">Lista Super <span id="version"></span></p>
       </footer>
     </div>
@@ -66,7 +67,19 @@
 
       <!-- 2. To Buy -->
       <section>
-        <h2 class="section-title">To Buy <span id="count-tobuy" class="count"></span></h2>
+        <div class="title-row">
+          <h2 class="section-title">To Buy <span id="count-tobuy" class="count"></span></h2>
+          <button id="edit-text" class="link small-link">Edit as text</button>
+        </div>
+        <div id="sort-row" class="sort-row">
+          <div class="seg" role="group" aria-label="Sort">
+            <button data-sort="entered">As entered</button>
+            <button data-sort="az">A–Z</button>
+            <button data-sort="aisle">Aisle</button>
+          </div>
+          <select id="store-pick" class="store-pick" aria-label="Supermarket"></select>
+        </div>
+        <p id="no-stores" class="hint" hidden>No supermarket aisles yet. Add them on the home screen with “Supermarket aisles”.</p>
         <ul id="tobuy" class="card-list"></ul>
         <p id="tobuy-empty" class="empty" hidden>Nothing left to buy.</p>
       </section>
@@ -123,6 +136,31 @@
       <h2 class="section-title">Your named lists</h2>
       <ul id="named-lists" class="card-list"></ul>
       <p id="named-empty" class="empty" hidden>No named lists yet.</p>
+    </div>
+  </main>
+
+  <!-- Screen 5: Supermarket aisles -->
+  <main id="aisles" class="view" hidden>
+    <header class="bar">
+      <button id="aisles-back" class="icon-btn" aria-label="Back to lists">←</button>
+      <h1>Supermarket aisles</h1>
+    </header>
+    <div class="content">
+      <p class="hint">One .txt file per supermarket, aisles in walking order. A line ending
+        in “:” is an aisle; the lines under it are its keywords:</p>
+      <pre class="sample">Fruit&amp;Vege:
+	apple
+	banana
+Bakery:
+	bread</pre>
+      <p class="hint">The file name becomes the supermarket name: <b>aisles_shop_suburb.txt</b>
+        → shop suburb. Loading a file with a name that already exists replaces it.</p>
+      <button id="aisles-add" class="primary big">+ Add from .txt file</button>
+      <input id="aisles-file" type="file" accept=".txt,text/plain" multiple hidden>
+
+      <h2 class="section-title">Your supermarkets</h2>
+      <ul id="store-list" class="named-blocks"></ul>
+      <p id="stores-empty" class="empty" hidden>No supermarkets yet.</p>
     </div>
   </main>
 
