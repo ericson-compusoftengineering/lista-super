@@ -1,8 +1,8 @@
 # Lista Super: plan
 
-The agreed design and decisions. Status: v1.2.0 live; v1.3.0 (sort To Buy,
-supermarket aisles, Edit as text: section 3b) agreed, written and tested on
-the PC 2026-12-14, not yet published. v1.1.0 (named lists, section 3a) and v1.2.0 (delete several lists,
+The agreed design and decisions. Status: v1.3.0 live, nothing in progress.
+v1.3.0 (sort To Buy, supermarket aisles, Edit as text: section 3b) published
+2026-12-14. v1.1.0 (named lists, section 3a) and v1.2.0 (delete several lists,
 section 3 Home) tested on the PC and published 2026-12-11. Ideas discussed but
 not planned: section 9.
 Last updated 2026-12-14.
@@ -292,7 +292,7 @@ time the app is opened with internet.
 - [x] Owner tested v1.3.0 on the PC (2026-12-14): works. Also agreed: items
       A–Z within an aisle; a new list starts with the sort and supermarket
       used last; a line kept in Edit as text brings back its item.
-- [ ] Publish v1.3.0.
+- [x] v1.3.0 published (2026-12-14); live site checked.
 - [x] Housekeeping (2026-12-11): unused uv project removed; the icon script
       carries its own package list and lock file (`uv run tools/make_icons.py`).
 

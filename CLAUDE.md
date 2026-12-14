@@ -13,14 +13,10 @@ accounts, no cloud, no special permissions. Lists are saved on the phone.
 
 ## Status (2026-12-14): start here
 
-**Version 1.2.0 is live** on GitHub Pages (public repository `lista-super`,
-published from `main` / `/docs`). Installed on the owner's Android phone
-(Chrome) and an iPhone (Safari → Add to Home Screen).
-
-**Version 1.3.0 is written, not committed** (2026-12-14): sort To Buy (As
-entered / A–Z / Aisle), Supermarket aisles screen (`aisles_*.txt` files), Edit
-as text (PLAN.md 3b). Automated check passed (47 checks); the owner tested
-it on the PC and agreed. Next: commit and publish when asked.
+**Version 1.3.0 is live** on GitHub Pages (public repository `lista-super`,
+published from `main` / `/docs`), published 2026-12-14. Everything is
+committed and pushed; no work is in progress. Installed on the owner's Android
+phone (Chrome) and an iPhone (Safari → Add to Home Screen).
 
 | Version | Date | What it added | Design |
 |---|---|---|---|
@@ -28,11 +24,10 @@ it on the PC and agreed. Next: commit and publish when asked.
 | 1.1.0 | 2026-12-11 | Named lists: **Load list** screen (pick items from ready-made lists), **Add/Delete Named List** screen (`.txt` files) | PLAN.md 3a |
 | 1.2.0 | 2026-12-11 | Press and hold a list on Home to select several and **Delete selected** | PLAN.md 3 (Home) |
 | (housekeeping) | 2026-12-11 | Unused uv project removed; icon script self-contained | below |
-| 1.3.0 | 2026-12-14 (not published) | Sort To Buy and Trolley (As entered, A–Z, by supermarket aisle); **Supermarket aisles** screen; **Edit as text** | PLAN.md 3b |
+| 1.3.0 | 2026-12-14 | Sort To Buy and Trolley (As entered, A–Z, by supermarket aisle); **Supermarket aisles** screen; **Edit as text** | PLAN.md 3b |
 
-Still open (PLAN.md section 8): only publishing v1.3.0. Earlier versions were
-checked on both phones (2026-12-14). Next: the owner will bring new feature
-ideas.
+Still open (PLAN.md section 8): nothing. Earlier versions were checked on
+both phones (2026-12-14). Next: the owner will bring new feature ideas.
 
 ## How we work
 
