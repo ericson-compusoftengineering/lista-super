@@ -17,6 +17,9 @@ desktop.ini
 # Backups exported from the phone (personal shopping data)
 lista-super-backup-*.json
 
+# Named-list text files, still being developed (publish later)
+listas_txt/
+
 # Keys and secrets (never commit)
 *.keystore
 *.jks

@@ -123,11 +123,13 @@ server and any Chrome started with the scratchpad profile (by process id).
 ## Folder layout
 
 ```text
-listsuper\                  the Git repository (named lista-super on GitHub)
+lista-super\                the Git repository (same name on GitHub)
 ├─ CLAUDE.md                this file
 ├─ PLAN.md                  design and decisions
 ├─ README.md                what the project is, how to test and publish
 ├─ .gitignore               what Git must never store
+├─ listas_txt\              the owner's named lists (.txt), being developed;
+│                           in .gitignore for now, to be published later
 ├─ tools\make_icons.py      makes docs\icons (uv run tools/make_icons.py)
 ├─ tools\make_icons.py.lock exact package versions for that script (Pillow)
 └─ docs\                    the app; GitHub Pages publishes this folder
